@@ -1,0 +1,4 @@
+aiogram
+aiohttp
+APScheduler
+python-dotenv

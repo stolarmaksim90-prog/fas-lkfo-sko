@@ -2,73 +2,121 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Распорядок дня</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
-      --bg: var(--tg-theme-bg-color, #121417);
-      --text: var(--tg-theme-text-color, #f1f5f9);
-      --hint: var(--tg-theme-hint-color, #94a3b8);
-      --card: var(--tg-theme-secondary-bg-color, #1e242b);
-      --accent: var(--tg-theme-button-color, #2563eb);
+      --bg: var(--tg-theme-bg-color, #0f131a);
+      --surface: var(--tg-theme-secondary-bg-color, #171d26);
+      --surface-elevated: #1e2632;
+      --text: var(--tg-theme-text-color, #f3f6fa);
+      --muted: var(--tg-theme-hint-color, #8e9bb0);
+      --accent: var(--tg-theme-button-color, #3b82f6);
       --accent-text: var(--tg-theme-button-text-color, #ffffff);
-      --border: rgba(148, 163, 184, 0.2);
+      --accent-soft: rgba(59, 130, 246, 0.14);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --success: #34d399;
+      --border: rgba(148, 163, 184, 0.16);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 9px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
 
     body {
       background: var(--bg);
       color: var(--text);
-      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
       line-height: 1.45;
+      padding: 16px 14px 36px;
     }
 
-    h1 {
-      font-size: 20px;
-      margin-bottom: 12px;
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
     }
 
-    .tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 16px;
-    }
-
-    .tab-btn {
-      padding: 10px 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--accent);
-      color: var(--accent-text);
-      border-color: transparent;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 14px;
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       margin-bottom: 14px;
     }
 
+    .header-title {
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .header-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .nav-wrap {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+      scrollbar-width: none;
+    }
+
+    .nav-wrap::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-btn {
+      flex: 0 0 auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .nav-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.28);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
     .form-grid {
-      display: grid;
+      display: flex;
+      flex-direction: column;
       gap: 10px;
     }
 
@@ -78,95 +126,191 @@
       gap: 10px;
     }
 
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
     input, textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 8px;
+      border-radius: var(--radius-sm);
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 14px;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease;
     }
 
-    .submit-btn {
+    input:focus, textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      width: 100%;
       padding: 11px 14px;
       border: none;
-      border-radius: 10px;
+      border-radius: var(--radius-md);
       background: var(--accent);
       color: var(--accent-text);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
     }
 
-    .event-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-      padding: 12px;
-      border-radius: 10px;
-      background: var(--card);
+    .btn-primary:active {
+      transform: scale(0.99);
+      opacity: 0.92;
+    }
+
+    .event-card {
+      background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
       margin-bottom: 10px;
     }
 
-    .event-meta {
-      font-size: 12px;
-      color: var(--hint);
-      margin-bottom: 4px;
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .badge-muted {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--muted);
     }
 
     .event-title {
       font-size: 15px;
-      font-weight: 600;
+      font-weight: 700;
+      margin-bottom: 4px;
     }
 
     .event-desc {
       font-size: 13px;
-      color: var(--hint);
-      margin-top: 4px;
+      color: var(--muted);
+      word-break: break-word;
     }
 
-    .del-btn {
-      background: transparent;
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #f87171;
-      border-radius: 8px;
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    .chip-btn {
       padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
       font-size: 12px;
+      font-weight: 500;
       cursor: pointer;
-      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .empty {
+    .chip-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .chip-danger {
+      margin-left: auto;
+      background: var(--danger-soft);
+      border-color: rgba(248, 113, 113, 0.35);
+      color: var(--danger);
+    }
+
+    .empty-state {
       text-align: center;
-      color: var(--hint);
-      padding: 24px 12px;
-      font-size: 14px;
+      padding: 28px 16px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--success);
+      min-height: 16px;
+      margin-top: 2px;
+    }
+
+    .status-line.error {
+      color: var(--danger);
+    }
+
+    .switch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 0;
+    }
+
+    .switch-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+    }
+
+    .rem-row {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .rem-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
     }
   </style>
 </head>
 <body>
-  <h1>Распорядок дня</h1>
-
-  <div class="tabs">
-    <button class="tab-btn active" data-period="upcoming" onclick="switchTab('upcoming')">Предстоящие</button>
-    <button class="tab-btn" data-period="today" onclick="switchTab('today')">Сегодня</button>
-    <button class="tab-btn" data-period="tomorrow" onclick="switchTab('tomorrow')">Завтра</button>
-  </div>
-
-  <form class="card form-grid" id="eventForm" onsubmit="createEvent(event)">
-    <input type="text" id="titleInput" placeholder="Название события (например, Экзамен)" required />
-    <div class="row-2">
-      <input type="date" id="dateInput" required />
-      <input type="time" id="timeInput" value="10:00" required />
+  <div class="app">
+    <div class="header">
+      <div>
+        <div class="header-title">Распорядок дня</div>
+        <div class="header-sub" id="subtitle">Все предстоящие события</div>
+      </div>
     </div>
-    <input type="text" id="descInput" placeholder="Описание (необязательно)" />
-    <button type="submit" class="submit-btn">Добавить событие</button>
-  </form>
 
-  <div id="eventsList"></div>
+    <div class="nav-wrap">
+      <button class="nav-btn active" data-tab="upcoming" onclick="switchTab('upcoming')">🗓 Предстоящие</button>
+      <button class="nav-btn" data-tab="today" onclick="switchTab('today')">📅 Сегодня</button>
+      <button class="nav-btn" data-tab="tomorrow" onclick="switchTab('tomorrow')">📆 Завтра</button>
+      <button class="nav-btn" data-tab="faq" onclick="switchTab('faq')">❓ FAQ</button>
+      <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">⚙️ Настройки</button>
+    </div>
+
+    <div id="content"></div>
+  </div>
 
   <script>
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -175,7 +319,16 @@
       tg.expand();
     }
 
-    let currentPeriod = "upcoming";
+    const userId = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0;
+    let currentTab = "upcoming";
+
+    const tabSubtitles = {
+      upcoming: "Все события начиная с сегодняшнего дня",
+      today: "Расписание на сегодня",
+      tomorrow: "Расписание на завтра",
+      faq: "Частые вопросы и подсказки",
+      settings: "Ежедневная сводка и напоминания"
+    };
 
     function todayISO() {
       const now = new Date();
@@ -183,14 +336,11 @@
       return new Date(now.getTime() - offset).toISOString().slice(0, 10);
     }
 
-    document.getElementById("dateInput").value = todayISO();
-
-    function switchTab(period) {
-      currentPeriod = period;
-      document.querySelectorAll(".tab-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.period === period);
-      });
-      loadEvents();
+    function tomorrowISO() {
+      const now = new Date();
+      now.setDate(now.getDate() + 1);
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now.getTime() - offset).toISOString().slice(0, 10);
     }
 
     function escapeHtml(text) {
@@ -199,52 +349,109 @@
       return div.innerHTML;
     }
 
-    async function loadEvents() {
-      const container = document.getElementById("eventsList");
-      container.innerHTML = '<div class="empty">Загрузка...</div>';
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tab);
+      });
+      document.getElementById("subtitle").textContent = tabSubtitles[tab] || "";
+      render();
+    }
+
+    async function render() {
+      if (currentTab === "faq") {
+        await renderFaq();
+      } else if (currentTab === "settings") {
+        await renderSettings();
+      } else {
+        await renderEvents(currentTab);
+      }
+    }
+
+    async function renderEvents(dayMode) {
+      const container = document.getElementById("content");
+      const defaultDate = dayMode === "tomorrow" ? tomorrowISO() : todayISO();
+
+      container.innerHTML = `
+        <form class="card form-grid" onsubmit="createEvent(event)">
+          <div class="card-title"><span>Новое мероприятие</span></div>
+          <div>
+            <label class="field-label" for="evTitle">Название</label>
+            <input type="text" id="evTitle" placeholder="Например, Зачёт по проекту" required />
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="evDate">Дата</label>
+              <input type="date" id="evDate" value="${defaultDate}" required />
+            </div>
+            <div>
+              <label class="field-label" for="evLoc">Место</label>
+              <input type="text" id="evLoc" placeholder="Аудитория / ссылка" value="Не указано" />
+            </div>
+          </div>
+          <div class="row-2">
+            <div>
+              <label class="field-label" for="evStart">Начало</label>
+              <input type="time" id="evStart" value="09:00" required />
+            </div>
+            <div>
+              <label class="field-label" for="evEnd">Окончание</label>
+              <input type="time" id="evEnd" value="10:30" required />
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="evDesc">Описание</label>
+            <input type="text" id="evDesc" placeholder="Краткие заметки (необязательно)" />
+          </div>
+          <button type="submit" class="btn-primary">Добавить в расписание</button>
+          <div class="status-line" id="evStatus"></div>
+        </form>
+        <div id="eventsList"><div class="empty-state">Загрузка событий...</div></div>
+      `;
 
       try {
-        const res = await fetch(`/api/events?period=${encodeURIComponent(currentPeriod)}`);
+        const res = await fetch(`/api/events?day=${encodeURIComponent(dayMode)}`);
         const data = await res.json();
         const events = Array.isArray(data.events) ? data.events : [];
+        const listEl = document.getElementById("eventsList");
 
         if (!events.length) {
-          container.innerHTML = '<div class="empty">Событий в этом разделе пока нет.</div>';
+          listEl.innerHTML = '<div class="empty-state">Мероприятий в этом разделе пока нет.</div>';
           return;
         }
 
-        container.innerHTML = events
-          .map(
-            (ev) => `
-          <div class="event-item">
-            <div>
-              <div class="event-meta">📅 ${escapeHtml(ev.event_date)} · 🕒 ${escapeHtml(ev.event_time)}</div>
-              <div class="event-title">${escapeHtml(ev.title)}</div>
-              ${ev.description ? `<div class="event-desc">${escapeHtml(ev.description)}</div>` : ""}
+        listEl.innerHTML = events.map((ev) => `
+          <div class="event-card">
+            <div class="badges">
+              <span class="badge">🗓 ${escapeHtml(ev.event_date)}</span>
+              <span class="badge">🕒 ${escapeHtml(ev.start_time)}–${escapeHtml(ev.end_time)}</span>
+              <span class="badge badge-muted">📍 ${escapeHtml(ev.location)}</span>
             </div>
-            <button class="del-btn" onclick="deleteEvent(${ev.id})">Удалить</button>
+            <div class="event-title">${escapeHtml(ev.title)}</div>
+            <div class="event-desc">${escapeHtml(ev.description)}</div>
+            <div class="actions">
+              <button class="chip-btn" onclick="addReminder(${ev.id}, 15)">🔔 15 мин</button>
+              <button class="chip-btn" onclick="addReminder(${ev.id}, 30)">🔔 30 мин</button>
+              <button class="chip-btn" onclick="addReminder(${ev.id}, 60)">🔔 60 мин</button>
+              <button class="chip-btn chip-danger" onclick="removeEvent(${ev.id})">Удалить</button>
+            </div>
           </div>
-        `
-          )
-          .join("");
-      } catch (err) {
-        container.innerHTML = '<div class="empty">Не удалось загрузить события.</div>';
+        `).join("");
+      } catch (e) {
+        document.getElementById("eventsList").innerHTML = '<div class="empty-state">Не удалось загрузить события.</div>';
       }
     }
 
     async function createEvent(e) {
       e.preventDefault();
-      const titleEl = document.getElementById("titleInput");
-      const dateEl = document.getElementById("dateInput");
-      const timeEl = document.getElementById("timeInput");
-      const descEl = document.getElementById("descInput");
-
+      const statusEl = document.getElementById("evStatus");
       const payload = {
-        title: titleEl.value.trim(),
-        event_date: dateEl.value,
-        event_time: timeEl.value,
-        description: descEl.value.trim(),
-        user_id: tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user.id : 0,
+        title: document.getElementById("evTitle").value.trim(),
+        event_date: document.getElementById("evDate").value,
+        location: document.getElementById("evLoc").value.trim() || "Не указано",
+        start_time: document.getElementById("evStart").value,
+        end_time: document.getElementById("evEnd").value,
+        description: document.getElementById("evDesc").value.trim() || "Без описания",
       };
 
       const res = await fetch("/api/events", {
@@ -252,22 +459,114 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      const data = await res.json();
 
-      if (res.ok) {
-        titleEl.value = "";
-        descEl.value = "";
-        await loadEvents();
+      if (res.ok && data.ok) {
+        await renderEvents(currentTab);
+      } else if (statusEl) {
+        statusEl.textContent = data.message || "Ошибка при сохранении";
+        statusEl.classList.add("error");
       }
     }
 
-    async function deleteEvent(id) {
-      const res = await fetch(`/api/events/${id}`, { method: "DELETE" });
+    async function removeEvent(eventId) {
+      const res = await fetch(`/api/events/${eventId}`, { method: "DELETE" });
       if (res.ok) {
-        await loadEvents();
+        await renderEvents(currentTab);
       }
     }
 
-    loadEvents();
+    async function addReminder(eventId, minutes) {
+      const res = await fetch("/api/reminders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: userId, event_id: eventId, minutes }),
+      });
+      const data = await res.json();
+      const msg = data.message || "Готово";
+      if (tg && tg.showAlert) {
+        tg.showAlert(msg);
+      } else {
+        alert(msg);
+      }
+    }
+
+    async function renderFaq() {
+      const container = document.getElementById("content");
+      container.innerHTML = '<div class="empty-state">Загрузка вопросов...</div>';
+
+      try {
+        const res = await fetch("/api/faq");
+        const data = await res.json();
+        const items = Array.isArray(data.faq) ? data.faq : [];
+        if (!items.length) {
+          container.innerHTML = '<div class="empty-state">Вопросов пока нет.</div>';
+          return;
+        }
+        container.innerHTML = items.map((item) => `
+          <div class="card">
+            <div class="event-title">❓ ${escapeHtml(item.question)}</div>
+            <div class="event-desc">${escapeHtml(item.answer)}</div>
+          </div>
+        `).join("");
+      } catch (e) {
+        container.innerHTML = '<div class="empty-state">Не удалось загрузить FAQ.</div>';
+      }
+    }
+
+    async function renderSettings() {
+      const container = document.getElementById("content");
+      container.innerHTML = '<div class="empty-state">Загрузка настроек...</div>';
+
+      try {
+        const res = await fetch(`/api/user_data?user_id=${encodeURIComponent(userId)}`);
+        const data = await res.json();
+        const reminders = Array.isArray(data.reminders) ? data.reminders : [];
+
+        container.innerHTML = `
+          <div class="card form-grid">
+            <div class="card-title"><span>⚙️ Автооповещение</span></div>
+            <label class="switch-row">
+              <span>Ежедневная сводка на день</span>
+              <input type="checkbox" id="dailyEnabled" ${data.daily_enabled ? "checked" : ""} />
+            </label>
+            <div>
+              <label class="field-label" for="dailyTime">Время отправки</label>
+              <input type="time" id="dailyTime" value="${escapeHtml(data.daily_time || "08:00")}" />
+            </div>
+            <button class="btn-primary" onclick="saveSettings()">Сохранить настройки</button>
+            <div class="status-line" id="setStatus"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>⏰ Активные напоминания</span></div>
+            ${reminders.length ? reminders.map((r) => `
+              <div class="rem-row">
+                <strong>${escapeHtml(r.remind_at)}</strong> — ${escapeHtml(r.title)} <span style="color:var(--muted)">(в ${escapeHtml(r.start_time)})</span>
+              </div>
+            `).join("") : '<div class="event-desc">Активных напоминаний нет.</div>'}
+          </div>
+        `;
+      } catch (e) {
+        container.innerHTML = '<div class="empty-state">Не удалось загрузить настройки.</div>';
+      }
+    }
+
+    async function saveSettings() {
+      const enabled = document.getElementById("dailyEnabled").checked;
+      const dailyTime = document.getElementById("dailyTime").value;
+      const res = await fetch("/api/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: userId, daily_enabled: enabled, daily_time: dailyTime }),
+      });
+      const st = document.getElementById("setStatus");
+      if (res.ok && st) {
+        st.textContent = "Настройки сохранены";
+      }
+    }
+
+    render();
   </script>
 </body>
 </html>

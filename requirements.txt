@@ -2,3 +2,4 @@ aiogram
 aiohttp
 APScheduler
 python-dotenv
+aiosqlite
